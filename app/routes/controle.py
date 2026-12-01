@@ -494,10 +494,20 @@ def criar_controle_rapido():
         }
 
         resultado_insert = controle_collection.insert_one(novo_registro_controle)
-        controle_criado = controle_collection.find_one({
-            '_id': resultado_insert.inserted_id,
-            'user_id': user_id_obj
-        })
+        controles_criados = list(get_controle_data({'_id': resultado_insert.inserted_id}))
+        controle_criado = controles_criados[0] if controles_criados else None
+
+        if not controle_criado:
+            return {'status': 'error', 'message': 'Não foi possível carregar o registro recém-criado.'}, 500
+
+        hoje = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
+        situacoes_arquivadoras = get_situacoes_que_arquivam()
+        controle_criado['vencido'] = bool(
+            controle_criado.get('prazo')
+            and isinstance(controle_criado['prazo'], datetime)
+            and controle_criado['prazo'] < hoje
+            and controle_criado.get('situacao') not in situacoes_arquivadoras
+        )
 
         situacoes_para_renderizar = sorted(
             get_situacoes_para_dropdown(),
