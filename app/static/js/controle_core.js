@@ -848,7 +848,8 @@ document.addEventListener('DOMContentLoaded', function() {
                 carta_de_correcao: cc,
                 observacoes: obs,
                 prazo: prazo,
-                situacao: situacao
+                situacao: situacao,
+                origem: window.location.pathname + window.location.search
             })
         })
         .then(async response => {

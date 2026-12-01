@@ -514,6 +514,15 @@ def criar_controle_rapido():
             key=lambda x: x.get('situacao', '').lower()
         )
 
+        origem_raw = (data.get('origem') or '').strip()
+        origem_url = (
+            origem_raw
+            if origem_raw.startswith('/')
+            and not origem_raw.startswith('//')
+            and not origem_raw.startswith('/controle/item/criar_controle_rapido')
+            else url_for('controle.controle_lista', filter_mode='todas')
+        )
+
         row_html = render_template(
             'partials/_controle_table_row.html',
             controle=controle_criado,
@@ -521,7 +530,8 @@ def criar_controle_rapido():
             colunas_visiveis=current_user.colunas_visiveis,
             situacoes_para_filtro=situacoes_para_renderizar,
             color_map=get_color_map_for_user(),
-            color_coding_active=getattr(current_user, 'color_coding_controle', False)
+            color_coding_active=getattr(current_user, 'color_coding_controle', False),
+            origem_url=origem_url
         )
 
         flash('Novo registro de controle criado com sucesso!', 'success')
