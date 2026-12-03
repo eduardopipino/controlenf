@@ -998,4 +998,33 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    // ==========================================
+    // 7. TRAVAMENTO DE ALTURA DA TABELA (DESKTOP)
+    // ==========================================
+    const controleTableWrapper = document.querySelector('.controle-table-sticky-wrapper');
+
+    function ajustarAlturaContainerTabela() {
+        if (!controleTableWrapper) return;
+        const outerContainer = controleTableWrapper.parentElement;
+        if (!outerContainer) return;
+
+        if (window.innerWidth <= 768 || controleTableWrapper.classList.contains('hide-on-desktop')) {
+            outerContainer.style.removeProperty('--controle-outer-max-h');
+            return;
+        }
+
+        const topOffset = Math.max(0, outerContainer.getBoundingClientRect().top);
+        const parentEl = outerContainer.parentElement;
+        const parentPaddingBottom = parentEl
+            ? parseFloat(window.getComputedStyle(parentEl).paddingBottom) || 0
+            : 0;
+        const alturaMaxima = Math.max(300, Math.floor(window.innerHeight - topOffset - parentPaddingBottom));
+
+        outerContainer.style.setProperty('--controle-outer-max-h', `${alturaMaxima}px`);
+    }
+
+    ajustarAlturaContainerTabela();
+    window.addEventListener('load', ajustarAlturaContainerTabela);
+    window.addEventListener('resize', ajustarAlturaContainerTabela);
+
 });
