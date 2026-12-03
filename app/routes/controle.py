@@ -534,11 +534,19 @@ def criar_controle_rapido():
             origem_url=origem_url
         )
 
+        controle_id_str = str(resultado_insert.inserted_id)
         flash('Novo registro de controle criado com sucesso!', 'success')
         return {
             'status': 'success',
             'message': 'Registro criado!',
-            'registro_id': str(resultado_insert.inserted_id),
+            'registro_id': controle_id_str,
+            'controle_id': controle_id_str,
+            'instrumento_id': str(instrumento_pai['_id']),
+            'redirect_url': url_for(
+                'controle.detalhes_controle',
+                controle_id=controle_id_str,
+                origem=origem_url
+            ),
             'row_html': row_html
         }
 
